@@ -1,0 +1,39 @@
+# golangci-lint v2 configuration.
+#
+# Why this file exists: the workflow used to run golangci-lint v1.55 with its
+# built-in defaults. v1.55 (and also the last v1 release, v1.64.8) cannot
+# analyze a module that requires Go 1.26, because golangci-lint must be built
+# with a Go version at least as new as the module's. CI therefore uses
+# golangci-lint v2. v2 changed what "default" means, so this file pins the
+# behaviour back to what the old default run checked:
+#
+#   Old default (v1.55)                    Equivalent here
+#   -------------------------------------  ---------------------------------------
+#   errcheck, govet, ineffassign, unused   linters.default: standard (same four)
+#   staticcheck + gosimple                 staticcheck now contains both: its "SA"
+#                                          (staticcheck) and "S" (simplify) checks
+#   stylecheck not enabled                 v2 staticcheck also runs the "ST" style
+#                                          checks and "QF" quick fixes; both are
+#                                          switched off below
+#   default exclusion EXC0001 (errcheck    exclusions.presets: std-error-handling
+#     for Close/Flush/Remove/print*/Setenv)
+#   default exclusions EXC0004/EXC0005     exclusions.presets: legacy (govet
+#     (govet unsafe.Pointer, staticcheck     unsafe.Pointer/signature, SA4011; its
+#     SA4011)                                gosec entries do nothing as gosec is off)
+#
+# Verified by running golangci-lint v1.55.2 (Go 1.21) and v2.16.0 with this file
+# over the same seeded source: both report the same findings.
+version: "2"
+
+linters:
+  default: standard
+  settings:
+    staticcheck:
+      checks:
+        - all
+        - -ST*
+        - -QF*
+  exclusions:
+    presets:
+      - std-error-handling
+      - legacy

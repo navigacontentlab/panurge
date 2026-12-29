@@ -5,6 +5,10 @@
 
 Common libraries and utility functions for our Go applications.
 
+## Requirements
+
+Panurge requires **Go 1.26.12 or later** (the `go` directive in `go.mod`). Projects that import it must be built with Go 1.26.12 or later.
+
 ## Example usage of StandardApp
 
 ```

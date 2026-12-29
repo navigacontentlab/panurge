@@ -147,7 +147,14 @@ func (j *JWKS) ValidateToken(token string, tokenType string) (Claims, error) {
 			return Claims{}, fmt.Errorf("unexpected token type %q", claims.TokenType)
 		}
 
-		jwk, err := j.getKey(token.Header["kid"].(string))
+		// The kid header comes from the (still unverified) token, so it can be
+		// missing or of any JSON type. Never assume it is a string.
+		kid, ok := token.Header["kid"].(string)
+		if !ok {
+			return Claims{}, errors.New("missing or invalid key id")
+		}
+
+		jwk, err := j.getKey(kid)
 		if err != nil {
 			return Claims{}, errors.New("unknown key id")
 		}
